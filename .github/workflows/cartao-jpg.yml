@@ -1,0 +1,25 @@
+name: cartao-jpg
+on:
+  push:
+    paths:
+      - "convite/_cartao_b64/PRONTO.txt"
+permissions:
+  contents: write
+jobs:
+  converter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decodificar cartoes JPG
+        run: |
+          for f in convite/_cartao_b64/*.txt; do
+            tema=$(basename "$f" .txt)
+            [ "$tema" = "PRONTO" ] && continue
+            base64 -d "$f" > "convite/cartao-$tema.jpg"
+          done
+          rm -rf convite/_cartao_b64 .github/workflows/cartao-jpg.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Cartao de previa em JPG nos 20 temas"
+          git push
