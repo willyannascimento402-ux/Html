@@ -99,6 +99,7 @@
 
 <script src="config.js?v=3"></script>
 <script src="app.js?v=3"></script>
+<script src="voz.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -241,22 +242,53 @@
     }).catch(function(){});
   }
 
-  function falar(texto){
+  /* Locutor: áudios gravados (voz.js), iguais aos do bingo criado.
+     Não usa a voz do celular (speechSynthesis): dentro do APK/WebView
+     ela não existe e o locutor ficava mudo. Áudio gravado toca em
+     qualquer lugar — APK, Chrome e navegador da família. */
+  var audioLocutor = null;
+  function tocarVoz(chave){
     return new Promise(function(resolve){
-      if (!locutorLigado || !window.speechSynthesis){ setTimeout(resolve, 900); return; }
+      var fonte = window.BINGO_VOZ && window.BINGO_VOZ[chave];
+      if (!locutorLigado || !fonte){ setTimeout(resolve, 900); return; }
+      try {
+        if (!audioLocutor) audioLocutor = new Audio();
+        var feito=false;
+        var fim=function(){ if(!feito){ feito=true; resolve(); } };
+        audioLocutor.onended=fim;
+        audioLocutor.onerror=fim;
+        audioLocutor.src=fonte;
+        audioLocutor.volume=1;
+        var p=audioLocutor.play();
+        if (p && p.catch) p.catch(function(){ setTimeout(fim, 900); });
+        setTimeout(fim, 6000);
+      } catch(e){ setTimeout(resolve, 900); }
+    });
+  }
+  function pararVoz(){
+    try { if (audioLocutor){ audioLocutor.pause(); audioLocutor.removeAttribute('src'); } } catch(e){}
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  /* Só pro nome da ganhadora (texto livre): tenta a voz do celular
+     onde ela existir; onde não existir, fica só o áudio gravado. */
+  function falarTexto(texto){
+    return new Promise(function(resolve){
+      if (!locutorLigado || !window.speechSynthesis){ resolve(); return; }
       try {
         var u = new SpeechSynthesisUtterance(texto);
-        u.lang='pt-BR'; u.rate=0.94; u.pitch=1.05;
+        u.lang='pt-BR'; u.rate=0.94; u.pitch=1.05; u.volume=1;
         var vozes = speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.indexOf('pt')===0; });
         if (vozes.length) u.voice = vozes[0];
         var feito=false;
         var fim=function(){ if(!feito){ feito=true; resolve(); } };
         u.onend=fim; u.onerror=fim;
         setTimeout(fim, 4500);
+        speechSynthesis.resume();
         speechSynthesis.speak(u);
-      } catch(e){ setTimeout(resolve, 900); }
+      } catch(e){ resolve(); }
     });
   }
+  if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
 
   function soltarConfete(){
     if (confeteFeito) return; confeteFeito=true;
@@ -525,14 +557,13 @@
       tirar.textContent='Tirar aviso';
       tirar.addEventListener('click', function(){ g.style.display='none'; });
       g.appendChild(tirar);
-      await falar('Bingo! Bingo! '+ganhou.name+' ganhou! Parabéns!');
+      await tocarVoz(String(bola));
+      await tocarVoz('fim');
+      await falarTexto(ganhou.name+' ganhou! Parabéns!');
       return;
     }
     publicarEstado();
-    var animadas=['Olha a bola aí, gente!','Quem será que leva hoje?','Segura o coração!','Tá esquentando!'];
-    var frase = drawn.length===1 ? 'Começou! Primeira bola: '
-      : (drawn.length%9===0 ? animadas[Math.floor(Math.random()*animadas.length)]+' ' : '');
-    await falar(frase+'Letra '+Bingo.letraDoNumero(bola)+', número '+bola+'!');
+    await tocarVoz(String(bola));
     if (sorteando) timer=setTimeout(function(){ passoDoSorteio(false); }, 1100);
   }
   var pausado=false;
@@ -557,7 +588,7 @@
     sorteando=false; clearTimeout(timer);
     if (drawn.length && !winner) pausado=true;
     atualizarControles();
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    pararVoz();
   }
 
   $('comecar').addEventListener('click', async function(){
@@ -565,7 +596,7 @@
     sorteando=true; pausado=false;
     atualizarControles();
     publicarEstado();
-    if (!drawn.length) await falar('Atenção, atenção! Vai começar o bingo! Boa sorte pra todo mundo!');
+    if (!drawn.length) await tocarVoz('inicio');
     passoDoSorteio(false);
   });
   $('sortearUma').addEventListener('click', function(){
@@ -586,7 +617,9 @@
   $('locutor').addEventListener('click', function(){
     locutorLigado=!locutorLigado;
     $('locutor').textContent=locutorLigado?'Locutor ligado':'Locutor desligado';
-    if (!locutorLigado && window.speechSynthesis) speechSynthesis.cancel();
+    /* Ligar de novo toca a abertura: desbloqueia o áudio no toque
+       e já serve de teste pra ouvir se o som está saindo. */
+    if (locutorLigado) tocarVoz('inicio'); else pararVoz();
   });
   Array.prototype.forEach.call($('modoGrade').children, function(b){
     b.addEventListener('click', function(){
