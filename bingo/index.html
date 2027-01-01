@@ -53,6 +53,7 @@ button:disabled{opacity:.55}
     <label for="qtd">Quantas cartelas?</label>
     <select id="qtd"></select>
     <button id="gerar">Gerar minhas cartelas</button>
+    <button id="reenviar" style="display:none;background:#ede9fe;color:#5b21b6">Não apareceu pro anfitrião? Reenviar</button>
     <div class="aviso" id="aviso"></div>
   </section>
 
@@ -136,6 +137,7 @@ button:disabled{opacity:.55}
         b.textContent=n; s.appendChild(b);
       });
     } else sb.style.display='none';
+    $('reenviar').style.display = enviado && minhas.length ? 'block' : 'none';
     $('gerar').disabled = enviado && minhas.length>0;
     $('gerar').textContent = enviado && minhas.length
       ? 'Cartelas geradas ✓ boa sorte!'
@@ -194,6 +196,23 @@ button:disabled{opacity:.55}
       aviso('A internet falhou no envio. Tuas cartelas estão guardadas aqui — aperta o botão de novo pra reenviar.','erro');
       $('gerar').disabled=false; $('gerar').textContent='Reenviar minhas cartelas';
     }
+  });
+
+  $('reenviar').addEventListener('click', async function(){
+    if (!minhas.length || !regId) return;
+    $('reenviar').disabled=true; $('reenviar').textContent='Reenviando…';
+    try{
+      var payload={ v:1, regId:regId, roundId:minhaRodada,
+                    name:$('nome').value.trim(), phone:$('fone').value.replace(/\D/g,''),
+                    cards:minhas, ts:Date.now() };
+      var cifrado=await Bingo.cifrarCadastro(payload, cfg.encPublicJwk);
+      await canal.publish(canal.topicReg(regId), cifrado, true);
+      aviso('Reenviado! Pede pro anfitrião olhar o painel dele. ✓','ok');
+    }catch(e){
+      aviso('Ainda sem internet pra enviar. Tenta de novo daqui a pouco.','erro');
+    }
+    $('reenviar').disabled=false;
+    $('reenviar').textContent='Não apareceu pro anfitrião? Reenviar';
   });
 
   desenhar();
