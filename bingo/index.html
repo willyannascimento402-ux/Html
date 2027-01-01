@@ -6,35 +6,30 @@
 <title>Tem um bingo esperando por você</title>
 <meta property="og:title" content="Tem um bingo esperando por você">
 <meta property="og:description" content="Toque para gerar suas cartelas 🎉">
-<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="tema.css?v=3">
 </head>
 <body>
 <div id="confete"></div>
 <div class="wrap">
   <div>
     <h1 class="dourado">Tem um bingo esperando por você!</h1>
-    <p class="sub" id="status">Conectando…</p>
   </div>
 
   <div class="ganhou" id="ganhou"></div>
+  <p class="status-jogadora" id="statusJogadora" style="display:none"></p>
 
   <section class="cartao" id="formCard">
-    <h2>🎟️ Gerar minhas cartelas</h2>
-    <p class="ajuda">Bota teu nome e telefone, escolhe quantas cartelas quer e pronto. Boa sorte! 🍀</p>
+    <h2>Gerar minhas cartelas</h2>
+    <p class="ajuda">Bota seu nome e seu telefone, escolhe quantas cartelas você quer e gera. Só isso.</p>
     <label for="nome">Seu nome</label>
     <input id="nome" autocomplete="name" placeholder="Ex.: Franciane">
     <label for="fone">Seu telefone (WhatsApp com DDD)</label>
     <input id="fone" inputmode="tel" autocomplete="tel" placeholder="Ex.: (98) 99999-9999">
     <label>Quantas cartelas você quer? (máximo 10)</label>
     <div class="qtd-grade" id="qtdGrade"></div>
-    <button class="btn-vermelho" id="gerar">🎟️ Entrar e gerar minhas cartelas</button>
+    <button class="btn-vermelho" id="gerar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>Entrar e gerar minhas cartelas</button>
     <button class="btn-vermelho" id="reenviar" style="display:none;background:var(--paper-dim);color:var(--ink)">Não apareceu pro anfitrião? Reenviar</button>
     <div class="aviso" id="aviso"></div>
-  </section>
-
-  <section class="painel" id="sorteadasBox" style="display:none">
-    <div class="faixa-topo"><strong>Bolas sorteadas</strong><span id="contador"></span></div>
-    <div class="sorteadas" id="sorteadas"></div>
   </section>
 
   <section id="minhasBox" style="display:none">
@@ -43,8 +38,8 @@
   </section>
 </div>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 <script>
 (function(){
   'use strict';
@@ -130,6 +125,7 @@
       div.className='cartela'+(faltam===0 && estado && estado.drawn.length ? ' vencedora'
         : (faltam<=2 && estado && estado.drawn.length ? ' destaque' : ''))
         +(acertou && bolaNova ? ' acertou' : '');
+      if (acertou && faltam>0) div.style.outline='3px solid '+Bingo.CORES[Bingo.letraDoNumero(ultima)];
       if (acertou){
         var faixa=document.createElement('div');
         faixa.className='faixa-saiu';
@@ -158,30 +154,30 @@
       div.appendChild(grade2);
       var rodape=document.createElement('div');
       rodape.className='cartela-rodape'+(faltam===1 && estado && estado.drawn.length ? ' urgente':'');
-      rodape.textContent = !estado || !estado.drawn.length
-        ? (modo==='cheia' ? 'Complete a cartela toda pra ganhar' : 'Complete uma linha pra ganhar')
-        : (faltam===0 ? 'BINGO! 🎉' : (faltam===1 ? 'Falta só 1 número!' : 'Faltam '+faltam+' números'));
+      rodape.textContent = faltam===0 && estado && estado.drawn.length
+        ? 'BINGO! Essa cartela ganhou!'
+        : (!estado || !estado.drawn.length
+          ? (modo==='cheia' ? 'Complete a cartela toda pra ganhar' : 'Complete uma linha pra ganhar')
+          : (faltam===1 ? 'Falta só 1 número!'
+            : (faltam===2 ? 'Faltam só 2 números!' : 'Faltam '+faltam+' números')));
       div.appendChild(rodape);
       box.appendChild(div);
     });
 
-    var sb=$('sorteadasBox'), s=$('sorteadas');
-    if (estado && estado.drawn.length){
-      sb.style.display='block'; s.innerHTML='';
-      $('contador').textContent=estado.drawn.length+' de 75';
-      estado.drawn.slice().reverse().forEach(function(n, idx){
-        var b=document.createElement('div');
-        b.className='bola bolinha'+(idx===0?' ultima':'');
-        b.innerHTML='<span class="centro">'+n+'</span>';
-        s.appendChild(b);
-      });
-    } else sb.style.display='none';
-
+    var sorteando = estado && estado.drawn.length>0 && !estado.winner;
+    $('formCard').style.display = sorteando && minhas.length ? 'none' : 'block';
+    var sj=$('statusJogadora');
+    if (minhas.length){
+      sj.style.display='block';
+      sj.textContent = sorteando
+        ? 'O sorteio começou! Suas cartelas marcam sozinhas. Boa sorte!'
+        : 'Oi, '+($('nome').value.trim()||'')+'! Suas cartelas estão prontas — espera o sorteio começar.';
+    } else sj.style.display='none';
     $('reenviar').style.display = enviado && minhas.length ? 'block' : 'none';
-    $('gerar').disabled = enviado && minhas.length>0;
-    $('gerar').textContent = enviado && minhas.length
-      ? 'Cartelas geradas ✓ boa sorte!'
-      : '🎟️ Entrar e gerar minhas cartelas';
+    $('gerar').disabled = false;
+    $('gerar').innerHTML = minhas.length
+      ? 'Gerar cartelas novas'
+      : $('gerar').innerHTML.replace('Gerar cartelas novas','Entrar e gerar minhas cartelas');
   }
 
   var canal = new Bingo.Canal(cfg.room, function(topic, payload){
@@ -199,7 +195,7 @@
         g.style.display='block';
         g.innerHTML='';
         var t=document.createElement('div'); t.className='titulo';
-        t.textContent = souEu ? '🏆 BINGO! VOCÊ GANHOU!' : '🏆 Saiu um ganhador!';
+        t.innerHTML = '<svg class="ico" style="width:32px;height:32px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> '+(souEu ? 'BINGO! VOCÊ GANHOU!' : 'Saiu um ganhador!');
         var d=document.createElement('div'); d.className='detalhe';
         d.textContent = souEu
           ? 'Parabéns! Cartela '+st.winner.code+'. O anfitrião já sabe e vai te chamar. 🎉'
@@ -209,9 +205,7 @@
       } else { g.style.display='none'; confeteFeito=false; }
       desenhar();
     }).catch(function(){});
-  }, function(ok){
-    $('status').textContent = ok ? 'Conectado ✓' : 'Conectando…';
-  });
+  }, function(ok){});
   canal.subscribeState();
 
   $('gerar').addEventListener('click', async function(){
@@ -221,6 +215,7 @@
     if (fone.length<10){ aviso('Confere o telefone: precisa do DDD + número.','erro'); return; }
     $('gerar').disabled=true; $('gerar').textContent='Gerando…';
     try{
+      if (minhas.length && !(estado && estado.drawn.length)){ minhas=[]; regId=null; enviado=false; }
       if (!minhas.length){
         var codigos={};
         minhas=[];

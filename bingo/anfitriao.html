@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo Virtual — painel do anfitrião</title>
-<link rel="stylesheet" href="tema.css">
+<link rel="stylesheet" href="tema.css?v=3">
 </head>
 <body>
 <div id="confete"></div>
 <div class="wrap">
   <div>
     <h1>Globo do Bingo</h1>
-    <p class="sub" id="subtitulo">75 bolas no globo</p>
-    <p class="status" id="status">Conectando…</p>
+    <p class="sub" id="subtitulo">Linha completa · 75 bolas no globo</p>
   </div>
 
   <section class="cartao" id="semChave" style="display:none">
@@ -21,11 +20,13 @@
   </section>
 
   <div id="painel" style="display:none;flex-direction:column;gap:16px">
-    <div class="ganhou" id="ganhou"></div>
 
     <section class="painel">
-      <h2>📨 Chamar pra brincar</h2>
-      <p style="color:var(--dim);margin:0">Manda o convite no WhatsApp, Instagram ou Facebook. Ela abre no navegador, gera as cartelas lá na casa dela e aparece aqui pra ti.</p>
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Chamar pra brincar</h2>
+      <p style="color:var(--dim);margin:0">A mensagem pra ela é só “Tem um bingo esperando por você” e o link. Quando ela entrar no link, aparece a partezinha pra ela botar o nome, o telefone e gerar as cartelas que ela quiser — e aparece aqui, só pra ti.</p>
+      <label for="linkBingo">Link do bingo</label>
+      <input class="convite-campo" id="linkBingo" readonly>
+      <p class="ajuda-clara">O link já está preenchido. Aperta num botão aqui embaixo pra copiar o convite e colar onde quiser mandar.</p>
       <div class="convite-botoes">
         <button class="btn-whats" data-copiar>WhatsApp</button>
         <button class="btn-insta" data-copiar>Instagram</button>
@@ -35,9 +36,9 @@
       <div class="convite-texto" id="conviteTexto"></div>
     </section>
 
-    <section class="painel">
+    <section class="painel painel-sorteadas">
       <div class="faixa-topo"><strong>Bolas sorteadas</strong><span id="contador">0 de 75</span></div>
-      <div class="sorteadas" id="sorteadas"><span class="vazio">Nenhuma bola saiu ainda.</span></div>
+      <div class="sorteadas" id="sorteadas"><span class="vazio">Nenhuma ainda — elas vão aparecer aqui em cima, pertinho do globo.</span></div>
     </section>
 
     <div class="globo-wrap">
@@ -46,17 +47,20 @@
       <div id="bolaGrandeBox"><div class="bola-vazia">?</div></div>
     </div>
 
-    <p class="status-grande" id="statusJogo">Aperta Começar pra iniciar</p>
+    <p class="status-grande" id="statusJogo">Esperando o pessoal gerar as cartelas pelo link…</p>
     <p class="beirinha-linha" id="beirinhaLinha" style="display:none"></p>
 
-    <button class="btn-dourado" id="comecar">▶ Começar o sorteio</button>
+    <div class="ganhou host" id="ganhou"></div>
+
+    <button class="btn-dourado" id="comecar" disabled>Esperando cartelas…</button>
     <div class="linha-botoes" id="linhaSorteio" style="display:none">
-      <button class="btn-metade vermelho" id="sortearUma">▶ Sortear bola</button>
-      <button class="btn-metade creme" id="parar">⏸ Parar</button>
+      <button class="btn-metade vermelho" id="sortearUma"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Sortear bola</button>
+      <button class="btn-metade creme" id="parar"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Parar</button>
     </div>
 
-    <section>
-      <h2>🎟️ Cartelas na beirinha — faltando 1 ou 2 números</h2>
+    <section id="beirinhaBox" style="display:none">
+      <h2>Cartelas na beirinha</h2>
+      <p class="beirinha-sub">faltando 1 ou 2 números</p>
       <div id="beirinha"><div class="vazio-caixa">Ninguém perto de ganhar ainda.</div></div>
     </section>
 
@@ -67,23 +71,34 @@
         <button type="button" data-modo="cheia">Cartela cheia</button>
       </div>
       <label for="premio">Prêmio (se tiver)</label>
-      <input id="premio" placeholder="Ex.: uma pizza 🍕">
+      <input id="premio" placeholder="Ex.: uma caixa de bombom">
+      <button class="btn-vermelho" id="salvarModo">Salvar modo e prêmio</button>
     </section>
 
     <section>
-      <h2>👥 Quem entrou (<span id="totalPessoas">0</span>)</h2>
-      <div id="jogadores"><div class="vazio-caixa">Ninguém entrou ainda. Manda o convite! 📲</div></div>
+      <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Quem entrou (<span id="totalPessoas">0 pessoas · 0 cartelas nesta rodada</span>)</h2>
+      <div id="jogadores"><div class="vazio-caixa">Ninguém entrou ainda. Manda o convite pra ela gerar as cartelas!</div></div>
+    </section>
+
+    <section class="cartao" id="manualBox">
+      <h2>Quem está sem celular</h2>
+      <label for="manualNome">Nome da pessoa</label>
+      <input id="manualNome" placeholder="Ex.: Vó Maria">
+      <label>Quantas cartelas?</label>
+      <div class="qtd-grade" id="manualQtd"></div>
+      <button class="btn-vermelho" id="manualGerar">Gerar cartelas pra ela</button>
+      <div class="manual-lista" id="manualLista"></div>
     </section>
 
     <div class="rodape">
-      <button class="pill" id="locutor">🔊 Locutor ligado</button>
-      <button class="pill" id="novaRodada">🔄 Nova partida (apaga tudo)</button>
+      <button class="pill" id="locutor">Locutor ligado</button>
+      <button class="pill" id="novaRodada">Encerrar rodada</button>
     </div>
   </div>
 </div>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 <script>
 (function(){
   'use strict';
@@ -91,6 +106,7 @@
   var $ = function(id){ return document.getElementById(id); };
   var LINK_JOGADORA = 'https://willyannascimento402-ux.github.io/Html/bingo/';
   $('conviteTexto').textContent = 'Tem um bingo esperando por você\n' + LINK_JOGADORA;
+  $('linkBingo').value = LINK_JOGADORA;
 
   var chave = null;
   try { chave = JSON.parse(localStorage.getItem('bingo-host-key')||'null'); } catch(e){}
@@ -105,7 +121,6 @@
   }
   if (!chave || chave.room !== cfg.room){
     $('semChave').style.display='block';
-    $('status').textContent='';
     return;
   }
   $('painel').style.display='flex';
@@ -215,9 +230,7 @@
       jogadores[regId] = reg;
       desenharJogadores();
     }).catch(function(){});
-  }, function(ok){
-    $('status').textContent = ok ? 'Conectado ✓ — quem gerar cartela aparece aqui' : 'Conectando…';
-  });
+  }, function(ok){});
   canal.subscribeRegs();
 
   function publicarEstado(){
@@ -261,7 +274,7 @@
   function desenharSorteio(){
     var s=$('sorteadas'); s.innerHTML='';
     $('contador').textContent=drawn.length+' de 75';
-    if (!drawn.length) s.innerHTML='<span class="vazio">Nenhuma bola saiu ainda.</span>';
+    if (!drawn.length) s.innerHTML='<span class="vazio">Nenhuma ainda — elas vão aparecer aqui em cima, pertinho do globo.</span>';
     drawn.slice().reverse().forEach(function(n, idx){
       var b=document.createElement('div');
       b.className='bola bolinha'+(idx===0?' ultima':'');
@@ -277,11 +290,16 @@
         '<div class="bola bola-grande"><span class="centro">'+
         '<span class="letra" style="color:'+Bingo.CORES[Bingo.letraDoNumero(ultimo)]+'">'+
         Bingo.letraDoNumero(ultimo)+'</span><span class="num">'+ultimo+'</span></span></div>';
-      $('statusJogo').textContent='Saiu '+Bingo.letraDoNumero(ultimo)+' '+ultimo+'!';
+      if (!winner) $('statusJogo').textContent = sorteando||pausado
+        ? 'Saiu '+Bingo.letraDoNumero(ultimo)+' '+ultimo+'!'
+        : 'Sorteio pausado — aperta Continuar';
     } else {
       $('bolaGrandeBox').innerHTML='<div class="bola-vazia">?</div>';
-      $('statusJogo').textContent='Aperta Começar pra iniciar';
+      $('statusJogo').textContent = totalCartelas()
+        ? 'Cartelas prontas! Aperta Começar quando quiser'
+        : 'Esperando o pessoal gerar as cartelas pelo link…';
     }
+    atualizarControles();
   }
 
   function cartelaHTML(card, ds, nome){
@@ -289,6 +307,12 @@
     var faltam = Bingo.faltamNaCartela(card,ds,modo());
     var div=document.createElement('div');
     div.className='cartela'+(faltam===0?' vencedora':' destaque');
+    if (ultima && card.cols.some(function(c){return c.indexOf(ultima)>=0;})){
+      var faixa=document.createElement('div'); faixa.className='faixa-saiu';
+      faixa.style.background=Bingo.CORES[Bingo.letraDoNumero(ultima)];
+      faixa.textContent='Saiu o '+Bingo.letraDoNumero(ultima)+' '+ultima+' nesta cartela!';
+      div.appendChild(faixa);
+    }
     var topo=document.createElement('div'); topo.className='cartela-topo';
     var nm=document.createElement('span'); nm.className='nome'; nm.textContent=nome;
     var cod=document.createElement('span'); cod.className='codigo'; cod.textContent=card.code;
@@ -309,20 +333,70 @@
     div.appendChild(grade);
     var rodape=document.createElement('div');
     rodape.className='cartela-rodape'+(faltam===1?' urgente':'');
-    rodape.textContent = faltam===0 ? 'BINGO! 🎉'
-      : (faltam===1 ? 'Falta só 1 número!' : 'Faltam '+faltam+' números');
+    rodape.textContent = faltam===0 ? 'BINGO! Essa cartela ganhou!'
+      : (faltam===1 ? 'Falta só 1 número!'
+        : (faltam===2 ? 'Faltam só 2 números!' : 'Faltam '+faltam+' números'));
     div.appendChild(rodape);
     return div;
   }
+
+  var manuais=[];
+  try { manuais=JSON.parse(localStorage.getItem('bingo-manuais')||'[]'); } catch(e){}
+  function salvarManuais(){ localStorage.setItem('bingo-manuais', JSON.stringify(manuais)); }
+  var manualQtd=1;
+  (function(){
+    var grade=$('manualQtd');
+    for (var i=1;i<=10;i++)(function(n){
+      var b=document.createElement('button'); b.type='button'; b.textContent=n;
+      if (n===1) b.className='sel';
+      b.addEventListener('click', function(){
+        manualQtd=n;
+        Array.prototype.forEach.call(grade.children,function(x){x.classList.remove('sel');});
+        b.classList.add('sel');
+      });
+      grade.appendChild(b);
+    })(i);
+  })();
+  function desenharManuais(){
+    var box=$('manualLista'); if(!box) return; box.innerHTML='';
+    manuais.forEach(function(m, idx){
+      var div=document.createElement('div'); div.className='manual-item';
+      var info=document.createElement('div'); info.className='info';
+      info.textContent=m.name;
+      var sm=document.createElement('small');
+      sm.textContent=m.cards.length+(m.cards.length===1?' cartela':' cartelas')+' · '+
+        m.cards.map(function(c){return c.code;}).join(', ');
+      info.appendChild(sm);
+      var btn=document.createElement('button'); btn.className='pill'; btn.textContent='Tirar';
+      btn.addEventListener('click', function(){
+        manuais.splice(idx,1); salvarManuais(); desenharJogadores(); desenharSorteio();
+      });
+      div.appendChild(info); div.appendChild(btn); box.appendChild(div);
+    });
+  }
+  $('manualGerar').addEventListener('click', function(){
+    var nome=$('manualNome').value.trim();
+    if (nome.length<2){ $('manualNome').focus(); return; }
+    var cards=[], codigos={};
+    while(cards.length<manualQtd){
+      var card=Bingo.gerarCartela();
+      if(!codigos[card.code]){ codigos[card.code]=1; cards.push(card); }
+    }
+    manuais.push({name:nome, cards:cards});
+    salvarManuais();
+    $('manualNome').value='';
+    desenharJogadores(); desenharSorteio();
+  });
 
   function desenharJogadores(){
     var ds=drawnSet();
     var lista=Object.keys(jogadores).map(function(id){ return {id:id, reg:jogadores[id]}; });
     var totalCartelas=lista.reduce(function(s,x){return s+x.reg.cards.length;},0);
-    $('totalPessoas').textContent=lista.length+(lista.length===1?' pessoa':' pessoas')+
-      ' · '+totalCartelas+(totalCartelas===1?' cartela':' cartelas');
+    var totP=lista.length+manuais.length, totC=totalCartelas+manuais.reduce(function(a,m){return a+m.cards.length;},0);
+    $('totalPessoas').textContent=totP+(totP===1?' pessoa':' pessoas')+
+      ' · '+totC+(totC===1?' cartela':' cartelas')+' nesta rodada';
     var box=$('jogadores'); box.innerHTML='';
-    if (!lista.length) box.innerHTML='<div class="vazio-caixa">Ninguém entrou ainda. Manda o convite! 📲</div>';
+    if (!lista.length && !manuais.length) box.innerHTML='<div class="vazio-caixa">Ninguém entrou ainda. Manda o convite pra ela gerar as cartelas!</div>';
     var beirinha=[], falta1=0, falta2=0;
     lista.forEach(function(item){
       var reg=item.reg, melhor=99;
@@ -338,15 +412,15 @@
       var info=document.createElement('div'); info.className='info';
       var h=document.createElement('h3'); h.textContent=reg.name;
       var p=document.createElement('p');
-      p.innerHTML='<span class="fone"></span> · '+reg.cards.length+
-        (reg.cards.length===1?' cartela':' cartelas')+' · '+
-        reg.cards.map(function(c){return c.code;}).join(', ');
-      p.querySelector('.fone').textContent=reg.phone;
+      p.innerHTML=reg.cards.length+(reg.cards.length===1?' cartela':' cartelas')+' · '+
+        reg.cards.map(function(c){return c.code;}).join(', ')+
+        '<br><span class="fone"></span>';
+      p.querySelector('.fone').textContent='Telefone: '+reg.phone;
       info.appendChild(h); info.appendChild(p);
       var selo=document.createElement('span');
       selo.className='selo'+(drawn.length && melhor===1 ? ' dourado':'');
-      selo.textContent = !drawn.length ? 'pronta'
-        : (melhor===0 ? 'BINGO!' : (melhor===1 ? 'Falta 1!' : 'Faltam '+melhor));
+      selo.textContent = melhor===0 && drawn.length ? 'BINGO!'
+        : (melhor===1 && drawn.length ? 'Falta 1!' : 'Faltam '+melhor);
       var btn=document.createElement('button'); btn.className='pill'; btn.textContent='Tirar';
       btn.addEventListener('click', function(){
         apagados[item.id]=1;
@@ -365,9 +439,26 @@
         [falta1?falta1+' faltando 1':'', falta2?falta2+' faltando 2':''].filter(Boolean).join(' · ');
     } else linha.style.display='none';
 
+    manuais.forEach(function(m){
+      m.cards.forEach(function(card){
+        var f=Bingo.faltamNaCartela(card,ds,modo());
+        if (drawn.length && f<=2 && f>0) beirinha.push({name:m.name, card:card, faltam:f});
+      });
+      var div=document.createElement('div'); div.className='jogador';
+      var info=document.createElement('div'); info.className='info';
+      var h=document.createElement('h3'); h.textContent=m.name+' (manual)';
+      var pp=document.createElement('p');
+      pp.textContent=m.cards.length+(m.cards.length===1?' cartela':' cartelas')+' · '+
+        m.cards.map(function(c){return c.code;}).join(', ');
+      info.appendChild(h); info.appendChild(pp); div.appendChild(info);
+      box.appendChild(div);
+    });
+    $('beirinhaBox').style.display = drawn.length ? 'block' : 'none';
+    $('manualBox').style.display = drawn.length ? 'none' : 'block';
+    desenharManuais();
     var bb=$('beirinha'); bb.innerHTML='';
     if (!beirinha.length){
-      bb.innerHTML='<div class="vazio-caixa">Ninguém perto de ganhar ainda.</div>';
+      bb.innerHTML='<div class="vazio-caixa">Ninguém perto de ganhar ainda. Quando faltar 1 ou 2 números, a cartela aparece aqui inteira.</div>';
     } else {
       var grade=document.createElement('div'); grade.className='grade-cartelas';
       beirinha.sort(function(a,b){return a.faltam-b.faltam;})
@@ -383,6 +474,13 @@
       for (var j=0;j<reg.cards.length;j++){
         if (Bingo.faltamNaCartela(reg.cards[j],ds,modo())===0){
           return { name:reg.name, phone:reg.phone, code:reg.cards[j].code };
+        }
+      }
+    }
+    for (var k=0;k<manuais.length;k++){
+      for (var j2=0;j2<manuais[k].cards.length;j2++){
+        if (Bingo.faltamNaCartela(manuais[k].cards[j2],ds,modo())===0){
+          return { name:manuais[k].name, phone:'', code:manuais[k].cards[j2].code };
         }
       }
     }
@@ -409,18 +507,24 @@
       soltarConfete();
       var g=$('ganhou'); g.style.display='block'; g.innerHTML='';
       var t=document.createElement('div'); t.className='titulo';
-      t.textContent='🏆 BINGO, '+ganhou.name+'!';
+      t.innerHTML='<svg class="ico" style="width:32px;height:32px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> BINGO, '+ganhou.name+'!';
+      $('statusJogo').textContent='BINGO! '+ganhou.name+' ganhou!';
       var d=document.createElement('div'); d.className='detalhe';
       var premio=$('premio').value.trim();
       d.textContent=(modo()==='cheia'?'Cartela cheia':'Linha completa')+
         ' · cartela '+ganhou.code+(premio?' · Prêmio: '+premio:'');
       var btn=document.createElement('button'); btn.className='btn-whats-grande';
-      btn.textContent='📲 Mandar mensagem pra ganhadora no WhatsApp';
+      btn.textContent='Mandar mensagem pra ganhadora no WhatsApp';
       btn.addEventListener('click', function(){
         var msg='Parabéns, '+ganhou.name+'! 🎉 Você ganhou o bingo'+(premio?(' e levou: '+premio):'')+'! 🏆';
         window.open('https://wa.me/55'+ganhou.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
       });
-      g.appendChild(t); g.appendChild(d); g.appendChild(btn);
+      g.appendChild(t); g.appendChild(d);
+      if (ganhou.phone) g.appendChild(btn);
+      var tirar=document.createElement('button'); tirar.className='btn-tirar-aviso';
+      tirar.textContent='Tirar aviso';
+      tirar.addEventListener('click', function(){ g.style.display='none'; });
+      g.appendChild(tirar);
       await falar('Bingo! Bingo! '+ganhou.name+' ganhou! Parabéns!');
       return;
     }
@@ -431,19 +535,35 @@
     await falar(frase+'Letra '+Bingo.letraDoNumero(bola)+', número '+bola+'!');
     if (sorteando) timer=setTimeout(function(){ passoDoSorteio(false); }, 1100);
   }
+  var pausado=false;
+  function totalCartelas(){
+    return Object.keys(jogadores).reduce(function(a,id){return a+jogadores[id].cards.length;},0)
+      + manuais.reduce(function(a,m){return a+m.cards.length;},0);
+  }
+  function atualizarControles(){
+    var comecou = drawn.length>0 || sorteando || pausado;
+    $('comecar').style.display = comecou ? 'none' : 'block';
+    $('linhaSorteio').style.display = comecou ? 'flex' : 'none';
+    if (!comecou){
+      $('comecar').disabled = !totalCartelas() || !!winner;
+      $('comecar').innerHTML = totalCartelas()
+        ? '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Começar o sorteio' : 'Esperando cartelas…';
+    }
+    var parar=$('parar');
+    parar.className='btn-metade '+(pausado?'dourado':'creme');
+    parar.innerHTML = pausado ? '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>Continuar' : '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Parar';
+  }
   function pararSorteio(){
     sorteando=false; clearTimeout(timer);
-    $('comecar').style.display='block';
-    $('linhaSorteio').style.display='none';
-    $('comecar').textContent=drawn.length?'▶ Continuar o sorteio':'▶ Começar o sorteio';
+    if (drawn.length && !winner) pausado=true;
+    atualizarControles();
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
 
   $('comecar').addEventListener('click', async function(){
-    if (winner) return;
-    sorteando=true;
-    $('comecar').style.display='none';
-    $('linhaSorteio').style.display='flex';
+    if (winner || !totalCartelas()) return;
+    sorteando=true; pausado=false;
+    atualizarControles();
     publicarEstado();
     if (!drawn.length) await falar('Atenção, atenção! Vai começar o bingo! Boa sorte pra todo mundo!');
     passoDoSorteio(false);
@@ -453,10 +573,19 @@
     clearTimeout(timer);
     passoDoSorteio(true);
   });
-  $('parar').addEventListener('click', pararSorteio);
+  $('parar').addEventListener('click', function(){
+    if (pausado){
+      pausado=false; sorteando=true; atualizarControles();
+      $('statusJogo').textContent='Girando…';
+      passoDoSorteio(false);
+    } else {
+      pararSorteio();
+      if (drawn.length && !winner) $('statusJogo').textContent='Sorteio pausado — aperta Continuar';
+    }
+  });
   $('locutor').addEventListener('click', function(){
     locutorLigado=!locutorLigado;
-    $('locutor').textContent=locutorLigado?'🔊 Locutor ligado':'🔇 Locutor desligado';
+    $('locutor').textContent=locutorLigado?'Locutor ligado':'Locutor desligado';
     if (!locutorLigado && window.speechSynthesis) speechSynthesis.cancel();
   });
   Array.prototype.forEach.call($('modoGrade').children, function(b){
@@ -468,21 +597,39 @@
     });
   });
   $('premio').addEventListener('input', desenharSorteio);
+  $('salvarModo').addEventListener('click', function(){
+    desenharSorteio(); desenharJogadores(); publicarEstado();
+    $('salvarModo').textContent='Salvo ✓';
+    setTimeout(function(){ $('salvarModo').textContent='Salvar modo e prêmio'; }, 2000);
+  });
 
+  var confirmarEncerrar=false;
   $('novaRodada').addEventListener('click', function(){
-    if (!confirm('Nova partida? Apaga cartelas, bolas sorteadas e a premiação, pra começar do zero.')) return;
+    if (!confirmarEncerrar){
+      confirmarEncerrar=true;
+      $('novaRodada').textContent='Tem certeza? Apaga tudo e abre outra rodada';
+      $('novaRodada').classList.add('encerrar-confirmar');
+      setTimeout(function(){
+        confirmarEncerrar=false;
+        $('novaRodada').textContent='Encerrar rodada';
+        $('novaRodada').classList.remove('encerrar-confirmar');
+      }, 4000);
+      return;
+    }
+    confirmarEncerrar=false;
+    $('novaRodada').textContent='Encerrar rodada';
+    $('novaRodada').classList.remove('encerrar-confirmar');
     pararSorteio();
     Object.keys(jogadores).forEach(function(id){
       apagados[id]=1;
       canal.publish(canal.topicReg(id), '', true).catch(function(){});
     });
     localStorage.setItem('bingo-apagados', JSON.stringify(apagados));
-    jogadores={}; drawn=[]; winner=null; confeteFeito=false;
+    jogadores={}; manuais=[]; salvarManuais(); drawn=[]; winner=null; confeteFeito=false; pausado=false;
     roundId='r'+Bingo.aleatorio(6);
     localStorage.setItem('bingo-rodada', roundId);
     $('premio').value='';
     $('ganhou').style.display='none';
-    $('comecar').textContent='▶ Começar o sorteio';
     desenharSorteio(); desenharJogadores(); publicarEstado();
   });
 

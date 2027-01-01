@@ -25,12 +25,12 @@ section h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8p
 .cartao h2{color:var(--ink)}
 .ajuda{font-size:14px;color:#5c6b57;margin:4px 0 0}
 label{display:block;font-weight:700;margin:14px 0 6px;font-size:16px}
-.cartao input,.cartao select{width:100%;font-size:18px;font-weight:700;color:var(--ink);
+.cartao input,.cartao select{width:100%;min-height:52px;font-size:18px;font-weight:700;color:var(--ink);
   padding:12px 16px;border:2px solid var(--paper-dim);border-radius:16px;background:#fff}
 input:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px}
 button{cursor:pointer;border:0;font-size:18px}
 button:disabled{opacity:.55;cursor:default}
-.btn-vermelho{width:100%;background:var(--accent);color:#fff;border-radius:16px;padding:14px 16px;margin-top:16px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.btn-vermelho{width:100%;min-height:56px;background:var(--accent);color:#fff;border-radius:16px;padding:14px 16px;margin-top:16px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .btn-dourado{width:100%;background:var(--gold);color:var(--ink);border-radius:24px;padding:16px;font-size:24px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .btn-creme{background:var(--paper);color:var(--ink);border-radius:24px;padding:14px 16px;font-size:20px}
 .btn-metade{flex:1;border-radius:24px;padding:14px 10px;font-size:20px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:default}
 .aviso.info{background:var(--gold);color:var(--ink)}
 /* seletor de quantidade 1-10 */
 .qtd-grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.qtd-grade button{background:var(--paper-dim);color:var(--ink);border-radius:16px;padding:10px 0;font-size:18px}
+.qtd-grade button{background:var(--paper-dim);color:var(--ink);border-radius:16px;padding:10px 0;font-size:18px;min-height:48px}
 .qtd-grade button.sel{background:var(--accent);color:#fff}
 /* seletor de modo */
 .modo-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -75,11 +75,11 @@ button:disabled{opacity:.55;cursor:default}
 #globo{width:min(84vw,33dvh,390px);height:min(84vw,33dvh,390px);display:block}
 .base-madeira{width:26%;min-width:90px;height:30px;margin-top:-14px;border-radius:6px 6px 14px 14px;
   background:linear-gradient(180deg,#8a5a2b,#5f3c17);box-shadow:0 10px 20px rgba(0,0,0,.4)}
-.bola-grande{width:92px;height:92px;margin-top:14px;animation:ball-drop .85s ease}
+.bola-grande{width:92px;height:92px;margin-top:-6px;animation:ball-drop .85s ease}
 .bola-grande .centro{width:58px;height:58px}
 .bola-grande .letra{font-size:16px;font-weight:800;line-height:1}
 .bola-grande .num{font-size:30px;font-weight:800;line-height:1.05}
-.bola-vazia{width:92px;height:92px;margin-top:14px;border-radius:50%;
+.bola-vazia{width:92px;height:92px;margin-top:-6px;border-radius:50%;
   border:3px dashed rgba(255,248,236,.35);display:flex;align-items:center;justify-content:center;
   color:var(--dim);font-size:28px;font-weight:800}
 /* cartela */
@@ -91,7 +91,7 @@ button:disabled{opacity:.55;cursor:default}
 .cartela.vencedora{outline:4px solid var(--gold)}
 .cartela.acertou{animation:card-rise .7s ease}
 .faixa-saiu{color:#fff;border-radius:16px;padding:8px 12px;text-align:center;
-  font-weight:800;margin-bottom:10px;font-size:16px}
+  font-weight:800;margin-bottom:10px;font-size:18px}
 .cartela-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .cartela-topo .nome{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .codigo{background:var(--paper-dim);border-radius:999px;padding:3px 10px;
@@ -102,7 +102,7 @@ button:disabled{opacity:.55;cursor:default}
   box-shadow:inset 0 0 0 1px rgba(34,48,31,.08)}
 .cel.cab{aspect-ratio:5/3;color:#fff;font-size:20px;box-shadow:none}
 .cel.marcada{color:#fff}
-.cel.livre{background:var(--gold);color:var(--ink)}
+.cel.livre{background:var(--gold);color:var(--ink);font-size:22px}
 .cel.atual{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.3);animation:ball-pop .55s ease}
 .cartela-rodape{text-align:center;font-size:16px;color:#5c6b57;margin-top:10px;font-weight:700}
 .cartela-rodape.urgente{color:var(--accent);animation:pulsa 1s ease-in-out infinite}
@@ -144,3 +144,22 @@ button:disabled{opacity:.55;cursor:default}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+.ico{width:20px;height:20px;flex:none;vertical-align:-4px}
+.btn-vermelho .ico,.btn-dourado .ico,.btn-metade .ico{margin-right:8px}
+.btn-metade .ico{width:24px;height:24px}
+.painel-sorteadas{padding:12px}
+.status-jogadora{text-align:center;font-size:20px;font-weight:800;margin:0}
+.ganhou.host .titulo{font-size:24px}
+.beirinha-sub{color:var(--gold);font-weight:800;margin:-6px 0 10px}
+.convite-campo{width:100%;min-height:52px;font-size:15px;color:var(--text);
+  padding:12px 16px;border:1px solid var(--border);border-radius:16px;
+  background:rgba(255,248,236,.08)}
+.ajuda-clara{font-size:14px;color:var(--dim);margin:6px 0 0}
+.pill.encerrar-confirmar{background:var(--accent);color:#fff;border-color:transparent}
+.btn-tirar-aviso{background:rgba(34,48,31,.12);color:var(--ink);border-radius:999px;
+  padding:10px 18px;font-size:16px;margin-top:10px}
+.manual-lista{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.manual-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px}
+.manual-item .info{flex:1;font-weight:800}
+.manual-item small{display:block;color:#5c6b57;font-weight:700}
