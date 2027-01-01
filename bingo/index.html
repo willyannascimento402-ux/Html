@@ -36,10 +36,15 @@
     <h2 id="minhasTitulo">Minhas cartelas</h2>
     <div class="grade-cartelas" id="cartelas"></div>
   </section>
+
+  <div class="rodape">
+    <button class="pill" id="locutor">Locutor ligado</button>
+  </div>
 </div>
 
 <script src="config.js?v=3"></script>
 <script src="app.js?v=3"></script>
+<script src="voz.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -74,6 +79,82 @@
   var enviado = !!salvo.enviado;
   var ultimaBolaVista = null;
   var confeteFeito = false;
+
+  /* Locutor também na tela da jogadora: mesma voz gravada do painel
+     (voz.js). Só a voz — nada de globo nem painel pra ela. */
+  var locutorLigado = true;
+  try { locutorLigado = localStorage.getItem('bingo-locutor-jogadora') !== '0'; } catch(e){}
+  var audioLocutor = null, filaVoz = [], tocandoVoz = false, audioDesbloqueado = false;
+  function atualizarBotaoLocutor(){
+    $('locutor').textContent = locutorLigado ? 'Locutor ligado' : 'Locutor desligado';
+  }
+  function desbloquearAudio(){
+    if (audioDesbloqueado) return;
+    try {
+      if (!audioLocutor) audioLocutor = new Audio();
+      var fonte = window.BINGO_VOZ && window.BINGO_VOZ['inicio'];
+      if (!fonte) return;
+      audioLocutor.muted = true;
+      audioLocutor.src = fonte;
+      var pr = audioLocutor.play();
+      var pronto = function(){
+        try { audioLocutor.pause(); audioLocutor.currentTime = 0; } catch(e){}
+        audioLocutor.muted = false;
+        audioDesbloqueado = true;
+      };
+      if (pr && pr.then) pr.then(pronto).catch(function(){ audioLocutor.muted=false; });
+      else pronto();
+    } catch(e){}
+  }
+  function tocarProximaVoz(){
+    if (tocandoVoz || !locutorLigado) return;
+    var chave = filaVoz.shift();
+    if (!chave) return;
+    var fonte = window.BINGO_VOZ && window.BINGO_VOZ[chave];
+    if (!fonte){ tocarProximaVoz(); return; }
+    tocandoVoz = true;
+    try {
+      if (!audioLocutor) audioLocutor = new Audio();
+      var feito = false;
+      var fim = function(){
+        if (feito) return; feito = true; tocandoVoz = false; tocarProximaVoz();
+      };
+      audioLocutor.onended = fim;
+      audioLocutor.onerror = fim;
+      audioLocutor.muted = false;
+      audioLocutor.src = fonte;
+      audioLocutor.volume = 1;
+      var pr = audioLocutor.play();
+      if (pr && pr.catch) pr.catch(function(){ setTimeout(fim, 300); });
+      setTimeout(fim, 8000);
+    } catch(e){ tocandoVoz = false; tocarProximaVoz(); }
+  }
+  function falar(chave){
+    if (!locutorLigado) return;
+    /* Se atrasar muito, pula bola antiga pra acompanhar o sorteio. */
+    if (filaVoz.length >= 4 && chave !== 'fim') filaVoz.shift();
+    filaVoz.push(chave);
+    tocarProximaVoz();
+  }
+  function pararVoz(){
+    filaVoz = []; tocandoVoz = false;
+    try { if (audioLocutor){ audioLocutor.pause(); audioLocutor.removeAttribute('src'); } } catch(e){}
+  }
+  $('locutor').addEventListener('click', function(){
+    locutorLigado = !locutorLigado;
+    try { localStorage.setItem('bingo-locutor-jogadora', locutorLigado ? '1' : '0'); } catch(e){}
+    atualizarBotaoLocutor();
+    if (locutorLigado){
+      desbloquearAudio();
+      /* Teste na hora: abertura se ainda não começou; se já está
+         sorteando, repete a última bola pra ela se situar. */
+      if (estado && estado.drawn.length && !estado.winner)
+        falar(String(estado.drawn[estado.drawn.length-1]));
+      else if (!estado || !estado.drawn.length)
+        falar('inicio');
+    } else pararVoz();
+  });
+  atualizarBotaoLocutor();
 
   function aviso(txt, tipo){
     var a=$('aviso'); a.textContent=txt; a.className='aviso '+tipo; a.style.display='block';
@@ -184,7 +265,20 @@
     if (topic !== canal.topicState() || !payload) return;
     Bingo.verificarEstado(payload, cfg.sigPublicJwk).then(function(st){
       var rodadaNova = estado && st.roundId !== estado.roundId;
+      var anterior = estado;
       estado = st;
+      /* Locutor: só fala o que acontecer daqui pra frente. Se ela
+         abrir a página no meio do sorteio, não repete bola antiga. */
+      if (anterior && !rodadaNova){
+        var jaSairam = {};
+        anterior.drawn.forEach(function(n){ jaSairam[n]=1; });
+        var novas = st.drawn.filter(function(n){ return !jaSairam[n]; });
+        if (novas.length && !anterior.drawn.length) falar('inicio');
+        novas.forEach(function(n){ falar(String(n)); });
+        if (st.winner && !anterior.winner) falar('fim');
+      } else if (rodadaNova){
+        pararVoz();
+      }
       if (rodadaNova && minhaRodada && st.roundId !== minhaRodada){
         minhas=[]; minhaRodada=null; regId=null; enviado=false; confeteFeito=false; salvar();
         aviso('Nova partida aberta! Gera tuas cartelas de novo. 🎉','info');
@@ -209,6 +303,7 @@
   canal.subscribeState();
 
   $('gerar').addEventListener('click', async function(){
+    desbloquearAudio();
     var nome=$('nome').value.trim();
     var fone=$('fone').value.replace(/\D/g,'');
     if (nome.length<2){ aviso('Bota teu nome pra continuar.','erro'); return; }
@@ -240,6 +335,7 @@
   });
 
   $('reenviar').addEventListener('click', async function(){
+    desbloquearAudio();
     if (!minhas.length || !regId) return;
     $('reenviar').disabled=true; $('reenviar').textContent='Reenviando…';
     try{
