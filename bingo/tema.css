@@ -1,0 +1,146 @@
+/* Visual do Bingo Virtual — mesmo do Space: feltro verde, creme, vermelho, dourado */
+:root{
+  --bg:#0a3527; --felt:#0b3d2e; --felt-deep:#06231a;
+  --paper:#fff8ec; --paper-dim:#f3e7cf; --ink:#22301f;
+  --text:#fff8ec; --dim:#b9d6c9; --border:rgba(255,248,236,.18);
+  --accent:#e63946; --gold:#f4b942; --radius:16px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(120% 60% at 50% 0%,#12503c 0%,var(--felt) 45%,var(--felt-deep) 100%);
+  padding:16px 16px 48px}
+.wrap{max-width:672px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.font-display,h1,h2,h3,button,.status-grande{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:800;letter-spacing:.01em}
+h1{margin:0;text-align:center;font-size:30px;line-height:1.15}
+h1.dourado{color:var(--gold);font-size:24px}
+.sub{text-align:center;color:var(--dim);margin:4px 0 0;font-size:14px}
+.status{text-align:center;color:var(--dim);font-size:14px;margin:0}
+.status-grande{text-align:center;font-size:20px;margin:0}
+.beirinha-linha{text-align:center;color:var(--gold);font-size:16px;font-weight:700;margin:0}
+section h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.painel{background:rgba(255,248,236,.08);border:1px solid var(--border);border-radius:24px;padding:16px}
+.cartao{background:var(--paper);color:var(--ink);border-radius:24px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.cartao h2{color:var(--ink)}
+.ajuda{font-size:14px;color:#5c6b57;margin:4px 0 0}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:16px}
+.cartao input,.cartao select{width:100%;font-size:18px;font-weight:700;color:var(--ink);
+  padding:12px 16px;border:2px solid var(--paper-dim);border-radius:16px;background:#fff}
+input:focus,select:focus{outline:3px solid var(--gold);outline-offset:1px}
+button{cursor:pointer;border:0;font-size:18px}
+button:disabled{opacity:.55;cursor:default}
+.btn-vermelho{width:100%;background:var(--accent);color:#fff;border-radius:16px;padding:14px 16px;margin-top:16px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.btn-dourado{width:100%;background:var(--gold);color:var(--ink);border-radius:24px;padding:16px;font-size:24px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.btn-creme{background:var(--paper);color:var(--ink);border-radius:24px;padding:14px 16px;font-size:20px}
+.btn-metade{flex:1;border-radius:24px;padding:14px 10px;font-size:20px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.btn-metade.vermelho{background:var(--accent);color:#fff}
+.btn-metade.dourado{background:var(--gold);color:var(--ink)}
+.btn-metade.creme{background:var(--paper);color:var(--ink)}
+.linha-botoes{display:flex;gap:12px}
+.pill{background:rgba(255,248,236,.1);color:var(--dim);border:1px solid var(--border);
+  border-radius:999px;padding:9px 16px;font-size:15px}
+.pill.vermelho{background:var(--accent);color:#fff;border-color:transparent}
+.rodape{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.aviso{border-radius:16px;padding:12px 14px;margin-top:14px;font-weight:700;display:none;text-align:center}
+.aviso.ok{background:#dcfce7;color:#166534}
+.aviso.erro{background:var(--accent);color:#fff}
+.aviso.info{background:var(--gold);color:var(--ink)}
+/* seletor de quantidade 1-10 */
+.qtd-grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qtd-grade button{background:var(--paper-dim);color:var(--ink);border-radius:16px;padding:10px 0;font-size:18px}
+.qtd-grade button.sel{background:var(--accent);color:#fff}
+/* seletor de modo */
+.modo-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modo-grade button{background:var(--paper-dim);color:var(--ink);border-radius:16px;padding:12px 6px;font-size:17px}
+.modo-grade button.sel{background:var(--felt);color:var(--paper)}
+/* bolas multicoloridas */
+.bola{border-radius:50%;position:relative;flex:none;
+  background:conic-gradient(from -18deg,#2a7fff 0 72deg,#e63946 72deg 144deg,#7b4fa6 144deg 216deg,#f4842c 216deg 288deg,#e5488c 288deg 360deg);
+  box-shadow:inset -3px -5px 8px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.3)}
+.bola::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%)}
+.bola .centro{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:#fffdf6;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
+.bolinha{width:36px;height:36px}
+.bolinha .centro{width:54%;height:54%;font-size:14px;font-weight:800}
+.bolinha.ultima{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.4);animation:ball-pop .55s ease}
+.faixa-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.faixa-topo strong{font-size:16px}
+.faixa-topo span{color:var(--dim);font-size:14px}
+.sorteadas{display:flex;flex-wrap:wrap;gap:7px;min-height:36px}
+.sorteadas .vazio{color:var(--dim);font-size:15px;align-self:center}
+/* globo */
+.globo-wrap{display:flex;flex-direction:column;align-items:center}
+#globo{width:min(84vw,33dvh,390px);height:min(84vw,33dvh,390px);display:block}
+.base-madeira{width:26%;min-width:90px;height:30px;margin-top:-14px;border-radius:6px 6px 14px 14px;
+  background:linear-gradient(180deg,#8a5a2b,#5f3c17);box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.bola-grande{width:92px;height:92px;margin-top:14px;animation:ball-drop .85s ease}
+.bola-grande .centro{width:58px;height:58px}
+.bola-grande .letra{font-size:16px;font-weight:800;line-height:1}
+.bola-grande .num{font-size:30px;font-weight:800;line-height:1.05}
+.bola-vazia{width:92px;height:92px;margin-top:14px;border-radius:50%;
+  border:3px dashed rgba(255,248,236,.35);display:flex;align-items:center;justify-content:center;
+  color:var(--dim);font-size:28px;font-weight:800}
+/* cartela */
+.grade-cartelas{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.grade-cartelas{grid-template-columns:1fr 1fr}}
+.cartela{background:var(--paper);color:var(--ink);border-radius:24px;padding:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.cartela.destaque{outline:3px solid var(--gold)}
+.cartela.vencedora{outline:4px solid var(--gold)}
+.cartela.acertou{animation:card-rise .7s ease}
+.faixa-saiu{color:#fff;border-radius:16px;padding:8px 12px;text-align:center;
+  font-weight:800;margin-bottom:10px;font-size:16px}
+.cartela-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cartela-topo .nome{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codigo{background:var(--paper-dim);border-radius:999px;padding:3px 10px;
+  font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;flex:none}
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cel{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  background:#fff;border-radius:12px;font-weight:800;font-size:18px;
+  box-shadow:inset 0 0 0 1px rgba(34,48,31,.08)}
+.cel.cab{aspect-ratio:5/3;color:#fff;font-size:20px;box-shadow:none}
+.cel.marcada{color:#fff}
+.cel.livre{background:var(--gold);color:var(--ink)}
+.cel.atual{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.3);animation:ball-pop .55s ease}
+.cartela-rodape{text-align:center;font-size:16px;color:#5c6b57;margin-top:10px;font-weight:700}
+.cartela-rodape.urgente{color:var(--accent);animation:pulsa 1s ease-in-out infinite}
+/* quem entrou */
+.jogador{background:rgba(255,248,236,.08);border:1px solid var(--border);
+  border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.jogador.falta1{outline:3px solid var(--gold)}
+.jogador .info{flex:1;min-width:0}
+.jogador h3{margin:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jogador p{margin:2px 0;color:var(--dim);font-size:14px}
+.jogador .fone{color:var(--gold);font-weight:700}
+.selo{flex:none;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;
+  background:rgba(255,248,236,.12);color:var(--text)}
+.selo.dourado{background:var(--gold);color:var(--ink)}
+.vazio-caixa{border:2px dashed var(--border);border-radius:16px;padding:16px;
+  text-align:center;color:var(--dim);font-size:16px}
+/* convite */
+.convite-botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.convite-botoes button{color:#fff;border-radius:16px;padding:12px 4px;font-size:16px}
+.btn-whats{background:#1fa855}.btn-insta{background:#c13584}.btn-face{background:#1877f2}
+.convite-texto{background:rgba(255,248,236,.1);border:1px solid var(--border);border-radius:16px;
+  padding:12px;margin-top:12px;font-size:15px;word-break:break-all;color:var(--text)}
+.confirmado{color:var(--gold);font-weight:800;text-align:center;margin-top:10px;display:none}
+/* vencedor + confete */
+.ganhou{background:var(--gold);color:var(--ink);text-align:center;border-radius:24px;
+  padding:20px 16px;display:none;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.ganhou .titulo{font-size:30px;font-weight:800;line-height:1.15}
+.ganhou .detalhe{font-size:16px;font-weight:700;margin-top:6px}
+.ganhou button{margin-top:14px}
+.btn-whats-grande{width:100%;background:#1fa855;color:#fff;border-radius:999px;padding:13px 16px;font-size:17px}
+#confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50;display:none}
+#confete i{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;
+  animation:confetti-fall 3.6s ease-in forwards}
+@keyframes ball-pop{0%{transform:scale(.4) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1)}}
+@keyframes ball-drop{0%{transform:translateY(-130px)}55%{transform:translateY(0)}75%{transform:translateY(-22px)}100%{transform:translateY(0)}}
+@keyframes card-rise{0%{transform:translateY(26px)}60%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes confetti-fall{to{transform:translateY(110dvh) rotate(720deg)}}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

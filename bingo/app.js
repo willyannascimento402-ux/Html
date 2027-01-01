@@ -8,7 +8,7 @@
     'wss://broker.hivemq.com:8884/mqtt'
   ];
   var LETRAS = ['B', 'I', 'N', 'G', 'O'];
-  var CORES = { B: '#2563eb', I: '#dc2626', N: '#16a34a', G: '#f59e0b', O: '#9333ea' };
+  var CORES = { B: '#2a7fff', I: '#e63946', N: '#7b4fa6', G: '#f4842c', O: '#e5488c' };
 
   function letraDoNumero(n) { return LETRAS[Math.min(4, Math.floor((n - 1) / 15))]; }
   function b64(buf) {

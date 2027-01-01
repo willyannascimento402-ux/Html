@@ -4,100 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo Virtual — painel do anfitrião</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#14532d,#16a34a 55%,#65a30d);color:#fff;min-height:100vh;padding:16px 12px 44px}
-.wrap{max-width:640px;margin:0 auto}
-h1{text-align:center;margin:.2em 0;font-size:1.6rem}
-.status{text-align:center;opacity:.92;font-size:.92rem}
-.card{background:rgba(255,255,255,.97);color:#1f2937;border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);margin:14px 0}
-.card h2{margin:0 0 10px;font-size:1.1rem}
-label{font-weight:700;display:block;margin:10px 0 5px}
-input,select{width:100%;font-size:1.05rem;padding:12px;border:2px solid #bbf7d0;border-radius:12px}
-button{font-size:1.05rem;font-weight:800;padding:14px;border:0;border-radius:14px;cursor:pointer;width:100%;margin-top:10px}
-.verde{background:#16a34a;color:#fff}.roxo{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
-.cinza{background:#e5e7eb;color:#374151}.vermelho{background:#dc2626;color:#fff}
-button:disabled{opacity:.5}
-.linha-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.globo{width:230px;height:230px;margin:8px auto;border-radius:50%;position:relative;overflow:hidden;
- background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,.18) 42%,rgba(255,255,255,.05) 70%);
- border:5px solid rgba(255,255,255,.75);box-shadow:inset -18px -22px 40px rgba(0,0,0,.25),0 16px 34px rgba(0,0,0,.35)}
-.globo .bolinha-globo{position:absolute;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;
- display:flex;align-items:center;justify-content:center;font-size:.78rem;box-shadow:inset -3px -4px 0 rgba(0,0,0,.25)}
-@keyframes quica{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-.globo.girando .bolinha-globo{animation:quica .45s ease-in-out infinite}
-.bola-grande{width:104px;height:104px;border-radius:50%;margin:10px auto;color:#fff;display:flex;flex-direction:column;
- align-items:center;justify-content:center;font-weight:900;box-shadow:inset -8px -10px 0 rgba(0,0,0,.25),0 12px 26px rgba(0,0,0,.35)}
-.bola-grande .letra{font-size:1.1rem;line-height:1}
-.bola-grande .num{font-size:2.4rem;line-height:1}
-.sorteadas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:38px}
-.bolinha{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:inset -3px -4px 0 rgba(0,0,0,.25)}
-.jogador{border:2px solid #dcfce7;border-radius:14px;padding:12px;margin-bottom:10px}
-.jogador h3{margin:0 0 2px}
-.jogador p{margin:2px 0;color:#4b5563}
-.jogador button{width:auto;padding:8px 14px;font-size:.92rem}
-.cartela{background:#fff;border:2px solid #facc15;border-radius:14px;padding:10px;margin:10px 0}
-.cartela h4{margin:0 0 8px}
-.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.cel{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#f0fdf4;border-radius:8px;font-weight:800}
-.cel.cab{color:#fff}.cel.marcada{background:#facc15;color:#713f12}
-.ganhou{background:#facc15;color:#713f12;text-align:center;font-size:1.35rem;font-weight:900;border-radius:16px;padding:16px;margin:14px 0;display:none}
-.aviso{border-radius:12px;padding:12px;font-weight:600;display:none;margin-top:10px}
-.erro{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}
-</style>
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
+<div id="confete"></div>
 <div class="wrap">
-  <h1>🎤 Bingo Virtual — teu painel</h1>
-  <p class="status" id="status">Conectando…</p>
-
-  <div class="card" id="semChave" style="display:none">
-    <h2>Falta tua chave de anfitrião</h2>
-    <p>Abre este painel pelo <strong>link só teu</strong> (o que a Gaya te mandou e tu não compartilha com ninguém). É ele que libera ver nome, telefone e cartelas de quem entrou.</p>
+  <div>
+    <h1>Globo do Bingo</h1>
+    <p class="sub" id="subtitulo">75 bolas no globo</p>
+    <p class="status" id="status">Conectando…</p>
   </div>
 
-  <div id="painel" style="display:none">
+  <section class="cartao" id="semChave" style="display:none">
+    <h2>Falta tua chave de anfitrião</h2>
+    <p>Abre este painel pelo <strong>link só teu</strong> (o que a Gaya te mandou e tu não compartilha com ninguém). É ele que libera ver nome, telefone e cartelas de quem entrou.</p>
+  </section>
+
+  <div id="painel" style="display:none;flex-direction:column;gap:16px">
     <div class="ganhou" id="ganhou"></div>
 
-    <section class="card">
-      <h2>📲 Chamar pra brincar</h2>
-      <p>Manda essa mensagem no WhatsApp, Instagram ou Facebook. Ela abre no navegador, gera as cartelas lá na casa dela e aparece aqui pra ti.</p>
-      <button class="roxo" id="copiarConvite">Copiar convite com o link</button>
-      <div class="aviso ok" id="conviteOk">Convite copiado! Agora cola onde quiser mandar. ✓</div>
+    <section class="painel">
+      <h2>📨 Chamar pra brincar</h2>
+      <p style="color:var(--dim);margin:0">Manda o convite no WhatsApp, Instagram ou Facebook. Ela abre no navegador, gera as cartelas lá na casa dela e aparece aqui pra ti.</p>
+      <div class="convite-botoes">
+        <button class="btn-whats" data-copiar>WhatsApp</button>
+        <button class="btn-insta" data-copiar>Instagram</button>
+        <button class="btn-face" data-copiar>Facebook</button>
+      </div>
+      <div class="confirmado" id="conviteOk">Convite copiado! Agora cola onde quiser mandar. ✓</div>
+      <div class="convite-texto" id="conviteTexto"></div>
     </section>
 
-    <section class="card">
-      <h2>🏆 A partida</h2>
-      <label for="modo">Como ganha?</label>
-      <select id="modo">
-        <option value="linha">Linha completa</option>
-        <option value="cheia">Cartela cheia</option>
-      </select>
-      <label for="premio">Premiação</label>
+    <section class="painel">
+      <div class="faixa-topo"><strong>Bolas sorteadas</strong><span id="contador">0 de 75</span></div>
+      <div class="sorteadas" id="sorteadas"><span class="vazio">Nenhuma bola saiu ainda.</span></div>
+    </section>
+
+    <div class="globo-wrap">
+      <canvas id="globo" width="780" height="780"></canvas>
+      <div class="base-madeira"></div>
+      <div id="bolaGrandeBox"><div class="bola-vazia">?</div></div>
+    </div>
+
+    <p class="status-grande" id="statusJogo">Aperta Começar pra iniciar</p>
+    <p class="beirinha-linha" id="beirinhaLinha" style="display:none"></p>
+
+    <button class="btn-dourado" id="comecar">▶ Começar o sorteio</button>
+    <div class="linha-botoes" id="linhaSorteio" style="display:none">
+      <button class="btn-metade vermelho" id="sortearUma">▶ Sortear bola</button>
+      <button class="btn-metade creme" id="parar">⏸ Parar</button>
+    </div>
+
+    <section>
+      <h2>🎟️ Cartelas na beirinha — faltando 1 ou 2 números</h2>
+      <div id="beirinha"><div class="vazio-caixa">Ninguém perto de ganhar ainda.</div></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Como ganha?</h2>
+      <div class="modo-grade" id="modoGrade">
+        <button type="button" data-modo="linha" class="sel">Linha completa</button>
+        <button type="button" data-modo="cheia">Cartela cheia</button>
+      </div>
+      <label for="premio">Prêmio (se tiver)</label>
       <input id="premio" placeholder="Ex.: uma pizza 🍕">
-      <div class="sorteadas" id="sorteadas" style="margin-top:14px"></div>
-      <div class="globo" id="globo"></div>
-      <div class="bola-grande" id="bolaGrande" style="background:#6b7280">
-        <span class="letra">BINGO</span><span class="num">?</span>
-      </div>
-      <p style="text-align:center;font-weight:700" id="restam">75 bolas no globo</p>
-      <button class="verde" id="comecar">▶ Começar o sorteio</button>
-      <div class="linha-botoes">
-        <button class="cinza" id="parar" disabled>⏸ Parar</button>
-        <button class="cinza" id="locutor">🔊 Locutor ligado</button>
-      </div>
-      <button class="vermelho" id="novaRodada">🔄 Nova partida (apaga tudo)</button>
     </section>
 
-    <section class="card">
-      <h2>🔥 Cartelas na beirinha</h2>
-      <div id="beirinha"><p>Ninguém perto de ganhar ainda.</p></div>
-    </section>
-
-    <section class="card">
+    <section>
       <h2>👥 Quem entrou (<span id="totalPessoas">0</span>)</h2>
-      <div id="jogadores"><p>Ninguém entrou ainda. Manda o convite! 📲</p></div>
+      <div id="jogadores"><div class="vazio-caixa">Ninguém entrou ainda. Manda o convite! 📲</div></div>
     </section>
+
+    <div class="rodape">
+      <button class="pill" id="locutor">🔊 Locutor ligado</button>
+      <button class="pill" id="novaRodada">🔄 Nova partida (apaga tudo)</button>
+    </div>
   </div>
 </div>
 
@@ -109,8 +90,8 @@ button:disabled{opacity:.5}
   var cfg = window.BINGO_CONFIG;
   var $ = function(id){ return document.getElementById(id); };
   var LINK_JOGADORA = 'https://willyannascimento402-ux.github.io/Html/bingo/';
+  $('conviteTexto').textContent = 'Tem um bingo esperando por você\n' + LINK_JOGADORA;
 
-  /* chave privada: vem no link só dele, fica guardada neste celular */
   var chave = null;
   try { chave = JSON.parse(localStorage.getItem('bingo-host-key')||'null'); } catch(e){}
   if (location.hash.indexOf('#chave=') === 0){
@@ -127,31 +108,101 @@ button:disabled{opacity:.5}
     $('status').textContent='';
     return;
   }
-  $('painel').style.display='block';
+  $('painel').style.display='flex';
 
-  var jogadores = {};   // regId -> {name, phone, cards, roundId}
+  var jogadores = {};
   var apagados = {};
   try { apagados = JSON.parse(localStorage.getItem('bingo-apagados')||'{}'); } catch(e){}
   var roundId = localStorage.getItem('bingo-rodada') || ('r'+Bingo.aleatorio(6));
   localStorage.setItem('bingo-rodada', roundId);
   var drawn = [], winner = null, sorteando = false, locutorLigado = true, timer = null;
+  var modoAtual = 'linha';
+  var confeteFeito = false;
 
-  /* bolinhas coloridas dentro do globo */
-  var globo = $('globo');
-  for (var i=0;i<26;i++){
-    var n = 1+Math.floor(Math.random()*75);
-    var b=document.createElement('div');
-    b.className='bolinha-globo';
-    b.style.background=Bingo.CORES[Bingo.letraDoNumero(n)];
-    b.style.left=(8+Math.random()*78)+'%';
-    b.style.top=(10+Math.random()*72)+'%';
-    b.style.animationDelay=(Math.random()*.45)+'s';
-    b.textContent=n;
-    globo.appendChild(b);
+  /* ---------- globo de vidro com física ---------- */
+  var canvas = $('globo'), ctx = canvas.getContext('2d');
+  var W = canvas.width, R = W/2 - 14, CX = W/2, CY = W/2;
+  var CORES5 = ['#2a7fff','#e63946','#7b4fa6','#f4842c','#e5488c'];
+  var bolinhas = [], girandoAte = 0;
+  for (var i=0;i<30;i++){
+    var ang = Math.random()*Math.PI*2, dist = Math.random()*(R-70);
+    bolinhas.push({
+      n: 1+Math.floor(Math.random()*75),
+      x: CX+Math.cos(ang)*dist, y: CY+Math.sin(ang)*dist,
+      vx: 0, vy: 0, r: R*0.105
+    });
   }
+  function desenharBolinha(b){
+    for (var s=0;s<5;s++){
+      ctx.beginPath();
+      ctx.moveTo(b.x,b.y);
+      ctx.arc(b.x,b.y,b.r, (s*72+b.n*7)*Math.PI/180, ((s+1)*72+b.n*7)*Math.PI/180);
+      ctx.closePath();
+      ctx.fillStyle = CORES5[s]; ctx.fill();
+    }
+    var brilho = ctx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,1,b.x,b.y,b.r);
+    brilho.addColorStop(0,'rgba(255,255,255,.55)');
+    brilho.addColorStop(.5,'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fillStyle=brilho; ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r*.62,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
+    ctx.fillStyle='#22301f';
+    ctx.font='800 '+Math.round(b.r*.72)+'px system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(b.n,b.x,b.y+1);
+  }
+  function passoGlobo(){
+    var girando = Date.now() < girandoAte;
+    bolinhas.forEach(function(b){
+      b.vy += girando ? 0.06 : 0.22;
+      if (girando){
+        var dx=b.x-CX, dy=b.y-CY, d=Math.max(30,Math.hypot(dx,dy));
+        b.vx += (-dy/d)*0.55 + (Math.random()-.5)*0.5;
+        b.vy += (dx/d)*0.55 - 0.34;
+      }
+      b.vx *= 0.992; b.vy *= 0.992;
+      b.x += b.vx; b.y += b.vy;
+      var dx2=b.x-CX, dy2=b.y-CY, d2=Math.hypot(dx2,dy2), max=R-b.r-4;
+      if (d2>max){
+        var nx=dx2/d2, ny=dy2/d2;
+        b.x=CX+nx*max; b.y=CY+ny*max;
+        var vn=b.vx*nx+b.vy*ny;
+        b.vx-=1.55*vn*nx; b.vy-=1.55*vn*ny;
+        b.vx*=0.82; b.vy*=0.82;
+      }
+    });
+    for (var a=0;a<bolinhas.length;a++) for (var c=a+1;c<bolinhas.length;c++){
+      var p=bolinhas[a], q=bolinhas[c];
+      var dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy), min=p.r+q.r;
+      if (d>0 && d<min){
+        var push=(min-d)/2, nx=dx/d, ny=dy/d;
+        p.x+=nx*push; p.y+=ny*push; q.x-=nx*push; q.y-=ny*push;
+        var vx=p.vx; p.vx=q.vx*0.9; q.vx=vx*0.9;
+        var vy=p.vy; p.vy=q.vy*0.9; q.vy=vy*0.9;
+      }
+    }
+    ctx.clearRect(0,0,W,W);
+    var vidro=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);
+    vidro.addColorStop(0,'rgba(190,235,255,.20)');
+    vidro.addColorStop(.55,'rgba(140,210,240,.07)');
+    vidro.addColorStop(1,'rgba(120,200,235,.16)');
+    ctx.beginPath(); ctx.arc(CX,CY,R,0,7); ctx.fillStyle=vidro; ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX,CY,R-3,0,7); ctx.clip();
+    bolinhas.forEach(desenharBolinha);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(CX,CY,R,0,7);
+    ctx.lineWidth=10; ctx.strokeStyle='rgba(220,245,255,.75)'; ctx.stroke();
+    ctx.save();
+    ctx.translate(CX-R*.42,CY-R*.5); ctx.rotate(-0.6);
+    ctx.beginPath(); ctx.ellipse(0,0,R*.30,R*.13,0,0,7);
+    ctx.fillStyle='rgba(255,255,255,.20)'; ctx.fill();
+    ctx.restore();
+    requestAnimationFrame(passoGlobo);
+  }
+  requestAnimationFrame(passoGlobo);
 
   function drawnSet(){ var s={}; drawn.forEach(function(x){s[x]=1;}); return s; }
-  function modo(){ return $('modo').value; }
+  function modo(){ return modoAtual; }
 
   var canal = new Bingo.Canal(cfg.room, function(topic, payload){
     if (!payload) return;
@@ -182,7 +233,7 @@ button:disabled{opacity:.5}
       if (!locutorLigado || !window.speechSynthesis){ setTimeout(resolve, 900); return; }
       try {
         var u = new SpeechSynthesisUtterance(texto);
-        u.lang='pt-BR'; u.rate=0.96; u.pitch=1.05;
+        u.lang='pt-BR'; u.rate=0.94; u.pitch=1.05;
         var vozes = speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.indexOf('pt')===0; });
         if (vozes.length) u.voice = vozes[0];
         var feito=false;
@@ -194,24 +245,54 @@ button:disabled{opacity:.5}
     });
   }
 
+  function soltarConfete(){
+    if (confeteFeito) return; confeteFeito=true;
+    var box=$('confete'); box.innerHTML=''; box.style.display='block';
+    for (var i=0;i<40;i++){
+      var p=document.createElement('i');
+      p.style.left=(Math.random()*100)+'%';
+      p.style.background=CORES5[i%5];
+      p.style.animationDelay=(Math.random()*0.9)+'s';
+      box.appendChild(p);
+    }
+    setTimeout(function(){ box.style.display='none'; }, 4800);
+  }
+
   function desenharSorteio(){
     var s=$('sorteadas'); s.innerHTML='';
-    drawn.forEach(function(n){
-      var b=document.createElement('div'); b.className='bolinha';
-      b.style.background=Bingo.CORES[Bingo.letraDoNumero(n)];
-      b.textContent=n; s.appendChild(b);
+    $('contador').textContent=drawn.length+' de 75';
+    if (!drawn.length) s.innerHTML='<span class="vazio">Nenhuma bola saiu ainda.</span>';
+    drawn.slice().reverse().forEach(function(n, idx){
+      var b=document.createElement('div');
+      b.className='bola bolinha'+(idx===0?' ultima':'');
+      b.innerHTML='<span class="centro">'+n+'</span>';
+      s.appendChild(b);
     });
-    $('restam').textContent = (75-drawn.length)+' bolas no globo · já saíram '+drawn.length;
+    var premio=$('premio').value.trim();
+    $('subtitulo').textContent=(modo()==='cheia'?'Cartela cheia':'Linha completa')+
+      (premio?' · Prêmio: '+premio:'')+' · '+(75-drawn.length)+' bolas no globo';
     if (drawn.length){
       var ultimo=drawn[drawn.length-1];
-      var bg=$('bolaGrande');
-      bg.style.background=Bingo.CORES[Bingo.letraDoNumero(ultimo)];
-      bg.innerHTML='<span class="letra">Letra '+Bingo.letraDoNumero(ultimo)+'</span><span class="num">'+ultimo+'</span>';
+      $('bolaGrandeBox').innerHTML=
+        '<div class="bola bola-grande"><span class="centro">'+
+        '<span class="letra" style="color:'+Bingo.CORES[Bingo.letraDoNumero(ultimo)]+'">'+
+        Bingo.letraDoNumero(ultimo)+'</span><span class="num">'+ultimo+'</span></span></div>';
+      $('statusJogo').textContent='Saiu '+Bingo.letraDoNumero(ultimo)+' '+ultimo+'!';
+    } else {
+      $('bolaGrandeBox').innerHTML='<div class="bola-vazia">?</div>';
+      $('statusJogo').textContent='Aperta Começar pra iniciar';
     }
   }
 
-  function cartelaHTML(card, ds){
-    var div=document.createElement('div'); div.className='cartela';
+  function cartelaHTML(card, ds, nome){
+    var ultima = drawn.length ? drawn[drawn.length-1] : null;
+    var faltam = Bingo.faltamNaCartela(card,ds,modo());
+    var div=document.createElement('div');
+    div.className='cartela'+(faltam===0?' vencedora':' destaque');
+    var topo=document.createElement('div'); topo.className='cartela-topo';
+    var nm=document.createElement('span'); nm.className='nome'; nm.textContent=nome;
+    var cod=document.createElement('span'); cod.className='codigo'; cod.textContent=card.code;
+    topo.appendChild(nm); topo.appendChild(cod); div.appendChild(topo);
     var grade=document.createElement('div'); grade.className='grade';
     Bingo.LETRAS.forEach(function(L){
       var c=document.createElement('div'); c.className='cel cab';
@@ -220,36 +301,53 @@ button:disabled{opacity:.5}
     for (var r=0;r<5;r++) for (var c2=0;c2<5;c2++){
       var n=card.cols[c2][r];
       var cel=document.createElement('div');
-      cel.className='cel'+(n && ds[n] ? ' marcada':'');
+      cel.className='cel'+(n===0?' livre':(n && ds[n] ? ' marcada':''))+(n===ultima?' atual':'');
+      if (n && ds[n]) cel.style.background=Bingo.CORES[Bingo.LETRAS[c2]];
       cel.textContent = n===0 ? '★' : n;
       grade.appendChild(cel);
     }
     div.appendChild(grade);
+    var rodape=document.createElement('div');
+    rodape.className='cartela-rodape'+(faltam===1?' urgente':'');
+    rodape.textContent = faltam===0 ? 'BINGO! 🎉'
+      : (faltam===1 ? 'Falta só 1 número!' : 'Faltam '+faltam+' números');
+    div.appendChild(rodape);
     return div;
   }
 
   function desenharJogadores(){
     var ds=drawnSet();
     var lista=Object.keys(jogadores).map(function(id){ return {id:id, reg:jogadores[id]}; });
-    $('totalPessoas').textContent=lista.length;
+    var totalCartelas=lista.reduce(function(s,x){return s+x.reg.cards.length;},0);
+    $('totalPessoas').textContent=lista.length+(lista.length===1?' pessoa':' pessoas')+
+      ' · '+totalCartelas+(totalCartelas===1?' cartela':' cartelas');
     var box=$('jogadores'); box.innerHTML='';
-    if (!lista.length) box.innerHTML='<p>Ninguém entrou ainda. Manda o convite! 📲</p>';
-    var beirinha=[];
+    if (!lista.length) box.innerHTML='<div class="vazio-caixa">Ninguém entrou ainda. Manda o convite! 📲</div>';
+    var beirinha=[], falta1=0, falta2=0;
     lista.forEach(function(item){
-      var reg=item.reg;
-      var melhor=99;
+      var reg=item.reg, melhor=99;
       reg.cards.forEach(function(card){
         var f=Bingo.faltamNaCartela(card,ds,modo());
         if (f<melhor) melhor=f;
-        if (drawn.length && f<=2) beirinha.push({name:reg.name, card:card, faltam:f});
+        if (drawn.length && f<=2 && f>0) beirinha.push({name:reg.name, card:card, faltam:f});
+        if (drawn.length && f===1) falta1++;
+        if (drawn.length && f===2) falta2++;
       });
-      var div=document.createElement('div'); div.className='jogador';
+      var div=document.createElement('div');
+      div.className='jogador'+(drawn.length && melhor===1 ? ' falta1':'');
+      var info=document.createElement('div'); info.className='info';
       var h=document.createElement('h3'); h.textContent=reg.name;
       var p=document.createElement('p');
-      p.textContent='📱 '+reg.phone+' · '+reg.cards.length+(reg.cards.length===1?' cartela':' cartelas')+
-        ' · códigos: '+reg.cards.map(function(c){return c.code;}).join(', ')+
-        (drawn.length ? ' · faltam '+melhor+' na melhor cartela' : '');
-      var btn=document.createElement('button'); btn.className='cinza'; btn.textContent='Tirar da partida';
+      p.innerHTML='<span class="fone"></span> · '+reg.cards.length+
+        (reg.cards.length===1?' cartela':' cartelas')+' · '+
+        reg.cards.map(function(c){return c.code;}).join(', ');
+      p.querySelector('.fone').textContent=reg.phone;
+      info.appendChild(h); info.appendChild(p);
+      var selo=document.createElement('span');
+      selo.className='selo'+(drawn.length && melhor===1 ? ' dourado':'');
+      selo.textContent = !drawn.length ? 'pronta'
+        : (melhor===0 ? 'BINGO!' : (melhor===1 ? 'Falta 1!' : 'Faltam '+melhor));
+      var btn=document.createElement('button'); btn.className='pill'; btn.textContent='Tirar';
       btn.addEventListener('click', function(){
         apagados[item.id]=1;
         localStorage.setItem('bingo-apagados', JSON.stringify(apagados));
@@ -257,24 +355,29 @@ button:disabled{opacity:.5}
         canal.publish(canal.topicReg(item.id), '', true).catch(function(){});
         desenharJogadores();
       });
-      div.appendChild(h); div.appendChild(p); div.appendChild(btn);
+      div.appendChild(info); div.appendChild(selo); div.appendChild(btn);
       box.appendChild(div);
     });
+    var linha=$('beirinhaLinha');
+    if (drawn.length && (falta1||falta2)){
+      linha.style.display='block';
+      linha.textContent='Na beirinha: '+
+        [falta1?falta1+' faltando 1':'', falta2?falta2+' faltando 2':''].filter(Boolean).join(' · ');
+    } else linha.style.display='none';
+
     var bb=$('beirinha'); bb.innerHTML='';
-    if (!beirinha.length) bb.innerHTML='<p>Ninguém perto de ganhar ainda.</p>';
-    beirinha.sort(function(a,b){return a.faltam-b.faltam;}).forEach(function(x){
-      var h=document.createElement('h4');
-      h.textContent='🔥 '+x.name+' — cartela '+x.card.code+' — '+
-        (x.faltam===0?'BINGO!':('falta'+(x.faltam===1?' só 1 número!':'m '+x.faltam+' números')));
-      var wrap=document.createElement('div');
-      wrap.appendChild(h); wrap.appendChild(cartelaHTML(x.card,ds));
-      bb.appendChild(wrap);
-    });
+    if (!beirinha.length){
+      bb.innerHTML='<div class="vazio-caixa">Ninguém perto de ganhar ainda.</div>';
+    } else {
+      var grade=document.createElement('div'); grade.className='grade-cartelas';
+      beirinha.sort(function(a,b){return a.faltam-b.faltam;})
+        .slice(0,10).forEach(function(x){ grade.appendChild(cartelaHTML(x.card,ds,x.name)); });
+      bb.appendChild(grade);
+    }
   }
 
   function conferirGanhador(){
-    var ds=drawnSet();
-    var ids=Object.keys(jogadores);
+    var ds=drawnSet(), ids=Object.keys(jogadores);
     for (var i=0;i<ids.length;i++){
       var reg=jogadores[ids[i]];
       for (var j=0;j<reg.cards.length;j++){
@@ -286,36 +389,38 @@ button:disabled{opacity:.5}
     return null;
   }
 
-  async function passoDoSorteio(){
-    if (!sorteando) return;
+  async function passoDoSorteio(umaSo){
+    if (!sorteando && !umaSo) return;
     if (drawn.length>=75){ pararSorteio(); return; }
-    globo.classList.add('girando');
-    await new Promise(function(r){ setTimeout(r,1800); });
-    if (!sorteando){ globo.classList.remove('girando'); return; }
+    $('statusJogo').textContent='Girando…';
+    girandoAte = Date.now()+2400;
+    await new Promise(function(r){ setTimeout(r,2400); });
+    if (!sorteando && !umaSo) return;
     var restantes=[];
     for (var n=1;n<=75;n++) if (drawn.indexOf(n)<0) restantes.push(n);
     var bola=restantes[Math.floor(Math.random()*restantes.length)];
     drawn.push(bola);
-    globo.classList.remove('girando');
     desenharSorteio(); desenharJogadores();
     var ganhou=conferirGanhador();
     if (ganhou){
       winner={ name:ganhou.name, code:ganhou.code };
       publicarEstado();
       pararSorteio();
-      var g=$('ganhou'); g.style.display='block';
-      g.innerHTML='';
-      var txt=document.createElement('div');
-      txt.textContent='🎉 BINGO! '+ganhou.name+' ganhou! (cartela '+ganhou.code+')';
-      g.appendChild(txt);
+      soltarConfete();
+      var g=$('ganhou'); g.style.display='block'; g.innerHTML='';
+      var t=document.createElement('div'); t.className='titulo';
+      t.textContent='🏆 BINGO, '+ganhou.name+'!';
+      var d=document.createElement('div'); d.className='detalhe';
       var premio=$('premio').value.trim();
-      var btn=document.createElement('button'); btn.className='verde';
+      d.textContent=(modo()==='cheia'?'Cartela cheia':'Linha completa')+
+        ' · cartela '+ganhou.code+(premio?' · Prêmio: '+premio:'');
+      var btn=document.createElement('button'); btn.className='btn-whats-grande';
       btn.textContent='📲 Mandar mensagem pra ganhadora no WhatsApp';
       btn.addEventListener('click', function(){
         var msg='Parabéns, '+ganhou.name+'! 🎉 Você ganhou o bingo'+(premio?(' e levou: '+premio):'')+'! 🏆';
         window.open('https://wa.me/55'+ganhou.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
       });
-      g.appendChild(btn);
+      g.appendChild(t); g.appendChild(d); g.appendChild(btn);
       await falar('Bingo! Bingo! '+ganhou.name+' ganhou! Parabéns!');
       return;
     }
@@ -324,24 +429,29 @@ button:disabled{opacity:.5}
     var frase = drawn.length===1 ? 'Começou! Primeira bola: '
       : (drawn.length%9===0 ? animadas[Math.floor(Math.random()*animadas.length)]+' ' : '');
     await falar(frase+'Letra '+Bingo.letraDoNumero(bola)+', número '+bola+'!');
-    if (sorteando) timer=setTimeout(passoDoSorteio, 1100);
+    if (sorteando) timer=setTimeout(function(){ passoDoSorteio(false); }, 1100);
   }
   function pararSorteio(){
     sorteando=false; clearTimeout(timer);
-    globo.classList.remove('girando');
-    $('comecar').disabled=false;
+    $('comecar').style.display='block';
+    $('linhaSorteio').style.display='none';
     $('comecar').textContent=drawn.length?'▶ Continuar o sorteio':'▶ Começar o sorteio';
-    $('parar').disabled=true;
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
 
   $('comecar').addEventListener('click', async function(){
     if (winner) return;
     sorteando=true;
-    $('comecar').disabled=true; $('parar').disabled=false;
+    $('comecar').style.display='none';
+    $('linhaSorteio').style.display='flex';
     publicarEstado();
     if (!drawn.length) await falar('Atenção, atenção! Vai começar o bingo! Boa sorte pra todo mundo!');
-    passoDoSorteio();
+    passoDoSorteio(false);
+  });
+  $('sortearUma').addEventListener('click', function(){
+    if (winner) return;
+    clearTimeout(timer);
+    passoDoSorteio(true);
   });
   $('parar').addEventListener('click', pararSorteio);
   $('locutor').addEventListener('click', function(){
@@ -349,7 +459,15 @@ button:disabled{opacity:.5}
     $('locutor').textContent=locutorLigado?'🔊 Locutor ligado':'🔇 Locutor desligado';
     if (!locutorLigado && window.speechSynthesis) speechSynthesis.cancel();
   });
-  $('modo').addEventListener('change', function(){ desenharJogadores(); publicarEstado(); });
+  Array.prototype.forEach.call($('modoGrade').children, function(b){
+    b.addEventListener('click', function(){
+      modoAtual=b.getAttribute('data-modo');
+      Array.prototype.forEach.call($('modoGrade').children, function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+      desenharSorteio(); desenharJogadores(); publicarEstado();
+    });
+  });
+  $('premio').addEventListener('input', desenharSorteio);
 
   $('novaRodada').addEventListener('click', function(){
     if (!confirm('Nova partida? Apaga cartelas, bolas sorteadas e a premiação, pra começar do zero.')) return;
@@ -359,27 +477,26 @@ button:disabled{opacity:.5}
       canal.publish(canal.topicReg(id), '', true).catch(function(){});
     });
     localStorage.setItem('bingo-apagados', JSON.stringify(apagados));
-    jogadores={}; drawn=[]; winner=null;
+    jogadores={}; drawn=[]; winner=null; confeteFeito=false;
     roundId='r'+Bingo.aleatorio(6);
     localStorage.setItem('bingo-rodada', roundId);
     $('premio').value='';
     $('ganhou').style.display='none';
-    $('bolaGrande').style.background='#6b7280';
-    $('bolaGrande').innerHTML='<span class="letra">BINGO</span><span class="num">?</span>';
     $('comecar').textContent='▶ Começar o sorteio';
     desenharSorteio(); desenharJogadores(); publicarEstado();
   });
 
-  $('copiarConvite').addEventListener('click', async function(){
-    var texto='Tem um bingo esperando por você\n'+LINK_JOGADORA;
-    try {
-      await navigator.clipboard.writeText(texto);
-    } catch(e){
-      var ta=document.createElement('textarea');
-      ta.value=texto; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); ta.remove();
-    }
-    $('conviteOk').style.display='block';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copiar]'), async function(btn){
+    btn.addEventListener('click', async function(){
+      var texto='Tem um bingo esperando por você\n'+LINK_JOGADORA;
+      try { await navigator.clipboard.writeText(texto); }
+      catch(e){
+        var ta=document.createElement('textarea');
+        ta.value=texto; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      $('conviteOk').style.display='block';
+    });
   });
 
   desenharSorteio(); desenharJogadores();
